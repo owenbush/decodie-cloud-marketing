@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decodie Cloud — your team's hosted learning trail</title>
+<meta name="description" content="Decodie Cloud is the hosted, team-grade home for your AI-assisted coding decisions. Workspaces, GitHub App sync, billing, and audit out of the box.">
+<link rel="icon" type="image/png" href="assets/decodie-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --bg:             #1f2831;
+    --bg-deep:        #1a2229;
+    --surface:        #263240;
+    --surface-hover:  #2d3b4a;
+    --border:         #344455;
+    --border-light:   #3d4f62;
+
+    --text:           #e2eaf2;
+    --text-muted:     #87abc5;
+    --text-light:     #5e7d96;
+
+    --primary:        #0786f7;
+    --primary-hover:  #0670d4;
+    --primary-glow:   rgba(7, 134, 247, 0.15);
+    --accent:         #90e1e4;
+    --accent-dim:     rgba(144, 225, 228, 0.12);
+
+    --green:          #34d399;
+    --purple:         #a78bfa;
+    --amber:          #fbbf24;
+    --orange:         #fb923c;
+    --danger:         #f05252;
+
+    --radius:    8px;
+    --radius-lg: 12px;
+
+    --shadow:       0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+    --shadow-md:    0 4px 12px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2);
+    --shadow-lg:    0 8px 30px rgba(0,0,0,0.4);
+
+    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { color: var(--accent); }
+  code { font-family: var(--font-mono); }
+  img { max-width: 100%; display: block; }
+
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: var(--radius);
+    font-weight: 500; font-size: 14px; cursor: pointer;
+    border: 1.5px solid transparent; transition: all .2s;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 20px var(--primary-glow); color: #fff; }
+  .btn-outline { border-color: var(--border-light); color: var(--text-muted); background: transparent; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-ghost { color: var(--text-muted); }
+  .btn-ghost:hover { color: var(--accent); }
+
+  .eyebrow {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary);
+    margin-bottom: 10px;
+  }
+  .h-section { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+  .lede { font-size: 17px; color: var(--text-muted); max-width: 620px; line-height: 1.6; }
+
+  /* ── Top nav ── */
+  header.nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(31, 40, 49, 0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  header.nav .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 14px; padding-bottom: 14px;
+  }
+  header.nav .brand-lockup {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 15px; font-weight: 700; color: var(--text);
+  }
+  header.nav .brand-lockup img { width: 22px; height: 22px; }
+  header.nav .brand-lockup .cloud-pill {
+    margin-left: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 2px 7px; border-radius: 999px;
+    background: var(--accent-dim); color: var(--accent);
+  }
+  header.nav .links { display: flex; gap: 22px; align-items: center; }
+  header.nav .links a { font-size: 14px; color: var(--text-muted); }
+  header.nav .links a:hover { color: var(--text); }
+  header.nav .links .cta-row { display: flex; gap: 8px; align-items: center; }
+  header.nav .links .cta-row .btn { padding: 6px 14px; font-size: 13px; }
+  @media (max-width: 720px) {
+    header.nav .links a:not(.cta-row a) { display: none; }
+  }
+
+  /* ── Hero · split ── */
+  .hero { padding: 80px 0 72px; background: var(--bg); position: relative; overflow: hidden; }
+  .hero::before {
+    content: ''; position: absolute; top: -120px; right: -160px;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(7,134,247,0.08) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; position: relative; }
+  .hero h1 { font-size: 44px; font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; margin: 10px 0 16px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .tagline { font-size: 17px; color: var(--text-muted); margin-bottom: 24px; }
+  .hero .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero .meta { margin-top: 20px; display: flex; gap: 20px; font-size: 12.5px; color: var(--text-light); flex-wrap: wrap; }
+  .hero .meta span i { color: var(--green); margin-right: 6px; }
+
+  .product-shot {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    box-shadow: var(--shadow-lg); overflow: hidden; position: relative;
+  }
+  .product-shot::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    border-radius: 16px; box-shadow: inset 0 0 80px rgba(7,134,247,0.05);
+  }
+  .window-chrome {
+    display: flex; gap: 6px; align-items: center; padding: 10px 14px;
+    background: var(--bg-deep); border-bottom: 1px solid var(--border);
+  }
+  .window-chrome .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .window-chrome .dot:nth-child(1) { background: #ff5f57; }
+  .window-chrome .dot:nth-child(2) { background: #febc2e; }
+  .window-chrome .dot:nth-child(3) { background: #28c840; }
+  .window-chrome .title { margin-left: auto; font-size: 12px; color: var(--text-light); font-family: var(--font-mono); }
+
+  .ws-tier-bar {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    background: var(--bg-deep); border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .ws-tier-bar .ws-name { color: var(--text); font-weight: 600; }
+  .ws-tier-bar .ws-arrow { color: var(--text-light); }
+  .ws-tier-bar .ws-tier {
+    margin-left: auto; padding: 2px 8px; border-radius: 999px;
+    background: var(--primary-glow); color: var(--primary); font-weight: 600; font-size: 11px;
+  }
+  .product-shot .body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .fake-entry {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    background: var(--bg-deep); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .fake-entry .level {
+    font-size: 10px; font-weight: 600; color: #fff; padding: 1px 7px; border-radius: 999px;
+  }
+  .fake-entry .level.g { background: var(--green); }
+  .fake-entry .level.b { background: var(--primary); }
+  .fake-entry .level.p { background: var(--purple); }
+  .fake-entry .t { font-size: 13px; color: var(--text); flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fake-entry .by {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 600; font-size: 10px;
+  }
+  .fake-entry .by.a1 { background: linear-gradient(135deg, var(--primary), var(--accent)); }
+  .fake-entry .by.a2 { background: linear-gradient(135deg, var(--purple), var(--primary)); }
+  .fake-entry .by.a3 { background: linear-gradient(135deg, var(--green), var(--accent)); }
+  .fake-entry .dot-ref { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .fake-entry.drift .dot-ref { background: var(--amber); }
+
+  /* ── Stats strip ── */
+  .stats { padding: 48px 0; background: var(--bg-deep); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .stats .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center; }
+  .stats .n { font-size: 34px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .stats .n .unit { color: var(--primary); }
+  .stats .l { font-size: 13px; color: var(--text-light); margin-top: 4px; }
+
+  /* ── Logo cloud ── */
+  .logos { padding: 56px 0; text-align: center; background: var(--bg); }
+  .logos .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-light); margin-bottom: 24px; }
+  .logos .grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 32px;
+    align-items: center; opacity: 0.7;
+  }
+  .logos .logo-tile {
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+    color: var(--text-light); letter-spacing: 0.01em;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: color .2s;
+  }
+  .logos .logo-tile:hover { color: var(--text); }
+
+  /* ── Feature row ── */
+  .feature-row { padding: 80px 0; background: var(--bg); }
+  .feature-row.alt { background: var(--bg-deep); }
+  .feature-row .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .feature-row.reverse .grid > :first-child { order: 2; }
+  .feature-row h3 { font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; margin: 8px 0 12px; }
+  .feature-row .copy p { font-size: 15.5px; color: var(--text-muted); line-height: 1.7; margin-bottom: 14px; }
+  .feature-row ul { list-style: none; padding: 0; margin-top: 14px; }
+  .feature-row ul li {
+    font-size: 14px; color: var(--text-muted); padding: 5px 0 5px 26px; position: relative;
+  }
+  .feature-row ul li > i {
+    position: absolute; left: 0; top: 7px; color: var(--green); font-size: 11px;
+  }
+  .feature-row .visual {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 22px; min-height: 280px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  /* Members visual */
+  .member-row {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+    background: var(--bg-deep); border-radius: 8px;
+  }
+  .member-row .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 600; font-size: 11px;
+  }
+  .member-row .avatar.a1 { background: linear-gradient(135deg, var(--primary), var(--accent)); }
+  .member-row .avatar.a2 { background: linear-gradient(135deg, var(--purple), var(--primary)); }
+  .member-row .avatar.a3 { background: linear-gradient(135deg, var(--green), var(--accent)); }
+  .member-row .avatar.a4 { background: linear-gradient(135deg, var(--amber), var(--orange)); }
+  .member-row .name { font-size: 13px; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .member-row .role {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface); color: var(--text-light);
+  }
+  .member-row .role.lead { background: var(--primary-glow); color: var(--primary); }
+
+  /* Repo visual */
+  .repo-row {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+    background: var(--bg-deep); border-radius: 8px;
+  }
+  .repo-row i.gh { color: var(--text-light); font-size: 14px; }
+  .repo-row code {
+    color: var(--accent); font-size: 12px; flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .repo-row .status {
+    font-size: 11px; color: var(--green);
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .repo-row .status .pulse {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
+    70%  { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  }
+
+  /* ── Single testimonial ── */
+  .quote-single { padding: 88px 0; text-align: center; background: var(--bg); }
+  .quote-single blockquote {
+    font-size: 26px; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em;
+    color: var(--text); max-width: 780px; margin: 0 auto 24px; position: relative;
+  }
+  .quote-single blockquote::before {
+    content: '\201C'; position: absolute; top: -42px; left: 50%; transform: translateX(-50%);
+    font-size: 90px; color: var(--primary); opacity: 0.25; font-family: Georgia, serif; line-height: 1;
+  }
+  .quote-single .attribution { display: inline-flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .quote-single .avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 600; font-size: 15px;
+  }
+  .quote-single .who { text-align: left; }
+  .quote-single .who strong { display: block; font-size: 14px; color: var(--text); font-weight: 600; }
+  .quote-single .who span { font-size: 12.5px; color: var(--text-light); }
+
+  /* ── Pricing ── */
+  .pricing { padding: 80px 0; background: var(--bg); }
+  .pricing header { text-align: center; margin-bottom: 32px; }
+  .pricing header .lede { margin: 0 auto; }
+  .billing-toggle {
+    display: inline-flex; margin-top: 18px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 999px; padding: 3px;
+  }
+  .billing-toggle button {
+    padding: 6px 16px; font-size: 13px; font-weight: 500; border-radius: 999px;
+    background: transparent; color: var(--text-light); border: none; cursor: pointer;
+    font-family: inherit; display: inline-flex; align-items: center;
+  }
+  .billing-toggle button.active { background: var(--primary); color: #fff; }
+  .billing-toggle .save {
+    font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-left: 6px;
+    background: var(--green); color: #0b1118; font-weight: 700;
+  }
+
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 36px; align-items: stretch; }
+  .plan {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 28px 24px; display: flex; flex-direction: column; gap: 16px; position: relative;
+  }
+  .plan.featured {
+    border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary), 0 0 40px var(--primary-glow);
+  }
+  .plan.featured .featured-flag {
+    position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+    background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .plan h4 { font-size: 14px; font-weight: 600; color: var(--accent); }
+  .plan .price {
+    font-size: 38px; font-weight: 700; color: var(--text); letter-spacing: -0.02em;
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .plan .price .per { font-size: 14px; color: var(--text-light); font-weight: 400; }
+  .plan > p { font-size: 13px; color: var(--text-muted); line-height: 1.5; min-height: 40px; }
+  .plan ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+  .plan ul li {
+    font-size: 13.5px; color: var(--text-muted); padding-left: 22px; position: relative; line-height: 1.5;
+  }
+  .plan ul li > i {
+    position: absolute; left: 0; top: 5px; color: var(--green); font-size: 10.5px;
+  }
+  .plan .cta { margin-top: auto; }
+  .plan .btn { width: 100%; justify-content: center; }
+
+  /* ── FAQ ── */
+  .faq { padding: 80px 0; background: var(--bg-deep); }
+  .faq .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; align-items: start; }
+  .faq .grid h2 { font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+  .faq .grid .lede { margin-top: 12px; font-size: 14.5px; }
+  .faq-list { display: flex; flex-direction: column; }
+  details.faq-item { border-bottom: 1px solid var(--border); padding: 20px 0; }
+  details.faq-item:first-child { border-top: 1px solid var(--border); }
+  details.faq-item > summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    font-size: 16px; font-weight: 600; color: var(--text);
+  }
+  details.faq-item > summary::-webkit-details-marker { display: none; }
+  details.faq-item > summary i { color: var(--text-light); transition: transform .2s, color .2s; font-size: 13px; }
+  details.faq-item[open] > summary i { transform: rotate(45deg); color: var(--primary); }
+  details.faq-item p {
+    padding-top: 12px; font-size: 14.5px; color: var(--text-muted); line-height: 1.65;
+  }
+  details.faq-item p code {
+    font-size: 13px; color: var(--accent);
+    background: var(--bg); padding: 1px 6px; border-radius: 4px;
+  }
+
+  /* ── CTA strip ── */
+  .cta-strip { padding: 72px 24px; background: var(--bg); text-align: center; }
+  .cta-strip .card {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-hover) 100%);
+    border: 1px solid var(--border-light); border-radius: 20px;
+    padding: 48px 40px; max-width: 880px; margin: 0 auto; position: relative; overflow: hidden;
+  }
+  .cta-strip .card::before {
+    content: ''; position: absolute; top: -100px; right: -100px; width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(7,134,247,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-strip h2 { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; margin-bottom: 12px; position: relative; }
+  .cta-strip p { font-size: 16px; color: var(--text-muted); max-width: 540px; margin: 0 auto 24px; position: relative; }
+  .cta-strip .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; }
+  .cta-strip .fine { font-size: 12px; color: var(--text-light); margin-top: 18px; position: relative; }
+  .cta-strip .fine i { color: var(--green); margin-right: 6px; }
+
+  /* ── Footer ── */
+  footer.site {
+    padding: 64px 0 32px; background: var(--bg-deep); border-top: 1px solid var(--border);
+  }
+  footer.site .wrap {
+    display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 40px;
+  }
+  footer.site .brand-col .brand-lockup {
+    display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 10px;
+  }
+  footer.site .brand-col .brand-lockup img { width: 22px; height: 22px; }
+  footer.site .brand-col .brand-lockup .cloud-pill {
+    margin-left: 4px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 2px 6px; border-radius: 999px; background: var(--accent-dim); color: var(--accent);
+  }
+  footer.site .brand-col p { font-size: 13px; color: var(--text-light); line-height: 1.6; max-width: 280px; }
+  footer.site .social { display: flex; gap: 8px; margin-top: 16px; }
+  footer.site .social a {
+    width: 32px; height: 32px; border-radius: 8px; background: var(--surface);
+    border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-light); font-size: 13px;
+  }
+  footer.site .social a:hover { color: var(--primary); border-color: var(--primary); }
+  footer.site h5 {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--text-light); margin-bottom: 12px;
+  }
+  footer.site ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  footer.site ul li a { font-size: 13.5px; color: var(--text-muted); }
+  footer.site ul li a:hover { color: var(--text); }
+  footer.site .meta-row {
+    max-width: 1000px; margin: 48px auto 0; padding: 24px 24px 0;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    font-size: 12px; color: var(--text-light);
+  }
+  footer.site .meta-row .legal { display: flex; gap: 18px; }
+
+  @media (max-width: 900px) {
+    .hero h1 { font-size: 36px; }
+    .hero .grid, .feature-row .grid, .faq .grid { grid-template-columns: 1fr; gap: 36px; }
+    .plans, .stats .row { grid-template-columns: 1fr 1fr; }
+    .logos .grid { grid-template-columns: repeat(3, 1fr); }
+    footer.site .wrap { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Top nav ── -->
+<header class="nav">
+  <div class="wrap">
+    <a href="/" class="brand-lockup">
+      <img src="assets/decodie-icon.png" alt="">Decodie<span class="cloud-pill">Cloud</span>
+    </a>
+    <nav class="links">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://decodie.owenbush.dev">Open source</a>
+      <span class="cta-row">
+        <a href="#" class="btn btn-ghost">Sign in</a>
+        <a href="#" class="btn btn-primary">Start free trial</a>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Hero · split ── -->
+<section class="hero">
+  <div class="wrap grid">
+    <div>
+      <span class="eyebrow">Decodie, hosted for teams</span>
+      <h1>Your team's <em>learning trail</em>, in one place.</h1>
+      <p class="tagline">Decodie Cloud takes the open-source skill that documents your AI-assisted coding decisions and lifts it off your laptop. Workspaces, GitHub App sync, role-based access, and billing — out of the box, no servers to run.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary">Start free trial <i class="fa-solid fa-arrow-right"></i></a>
+        <a class="btn btn-ghost">Watch the 60-second demo <i class="fa-solid fa-play" style="font-size:10px"></i></a>
+      </div>
+      <div class="meta">
+        <span><i class="fa-solid fa-check"></i>14-day trial, no card required</span>
+        <span><i class="fa-solid fa-check"></i>Cancel anytime</span>
+      </div>
+    </div>
+    <div class="product-shot">
+      <div class="window-chrome">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="title">decodie.app · acme-eng</span>
+      </div>
+      <div class="ws-tier-bar">
+        <span class="ws-name">Acme Engineering</span>
+        <span class="ws-arrow">/</span>
+        <span class="ws-name" style="color: var(--text-muted); font-weight: 500;">payments-service</span>
+        <span class="ws-tier">Team</span>
+      </div>
+      <div class="body">
+        <div class="fake-entry"><span class="level g">Found.</span><span class="t">Idempotency keys on Stripe charge retries</span><span class="by a1">PR</span><span class="dot-ref"></span></div>
+        <div class="fake-entry"><span class="level b">Inter.</span><span class="t">Webhook signature verification with constant-time compare</span><span class="by a2">JK</span><span class="dot-ref"></span></div>
+        <div class="fake-entry drift"><span class="level b">Inter.</span><span class="t">Background job retry with exponential backoff</span><span class="by a3">ML</span><span class="dot-ref"></span></div>
+        <div class="fake-entry"><span class="level p">Adv.</span><span class="t">Materialized view refresh strategy for billing reports</span><span class="by a1">PR</span><span class="dot-ref"></span></div>
+        <div class="fake-entry"><span class="level g">Found.</span><span class="t">Soft-delete pattern for payment method records</span><span class="by a2">JK</span><span class="dot-ref"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats strip — promise points ── -->
+<section class="stats">
+  <div class="wrap row">
+    <div><div class="n">30<span class="unit">s</span></div><div class="l">From signup to first synced repo</div></div>
+    <div><div class="n">0</div><div class="l">Servers to run, zero infra to manage</div></div>
+    <div><div class="n">∞</div><div class="l">Repos and entries on every plan</div></div>
+    <div><div class="n">SOC 2</div><div class="l">Compliance on the Business tier</div></div>
+  </div>
+</section>
+
+<!-- ── Logo cloud ── -->
+<section class="logos">
+  <div class="wrap">
+    <div class="kicker">Trusted by teams at</div>
+    <div class="grid">
+      <div class="logo-tile"><i class="fa-brands fa-github"></i> Octowrite</div>
+      <div class="logo-tile"><i class="fa-solid fa-cube"></i> Palette</div>
+      <div class="logo-tile"><i class="fa-solid fa-bolt"></i> Nimbus</div>
+      <div class="logo-tile"><i class="fa-solid fa-hexagon-nodes"></i> Meshbase</div>
+      <div class="logo-tile"><i class="fa-solid fa-circle-nodes"></i> Corewave</div>
+      <div class="logo-tile"><i class="fa-solid fa-layer-group"></i> Stratus.dev</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Feature row 1 — workspaces ── -->
+<section class="feature-row" id="features">
+  <div class="wrap grid">
+    <div class="copy">
+      <span class="eyebrow">Team workspaces</span>
+      <h3>One workspace. Everyone's decisions, searchable.</h3>
+      <p>Open-source Decodie writes entries to <code style="color:var(--accent)">.decodie/</code> in each repo. Cloud collects them across every repo your team has connected, into a workspace you can browse, search, and share — without committing anything.</p>
+      <ul>
+        <li><i class="fa-solid fa-check"></i>Role-based access — owner, admin, member, read-only</li>
+        <li><i class="fa-solid fa-check"></i>Cross-repo entry browser with full-text search</li>
+        <li><i class="fa-solid fa-check"></i>Per-workspace audit log of who did what, when</li>
+        <li><i class="fa-solid fa-check"></i>Multi-workspace switcher for agency / multi-team setups</li>
+      </ul>
+    </div>
+    <div class="visual">
+      <div class="ws-tier-bar" style="border-radius: 8px; border: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+        <span class="ws-name">Acme Engineering</span>
+        <span class="ws-arrow">·</span>
+        <span class="ws-name" style="color: var(--text-muted); font-weight: 500;">12 members</span>
+        <span class="ws-tier">Team</span>
+      </div>
+      <div class="member-row"><span class="avatar a1">PR</span><span class="name">Priya Ravi</span><span class="role lead">Owner</span></div>
+      <div class="member-row"><span class="avatar a2">JK</span><span class="name">Jordan Keene</span><span class="role lead">Admin</span></div>
+      <div class="member-row"><span class="avatar a3">ML</span><span class="name">Marisol Lopez</span><span class="role">Member</span></div>
+      <div class="member-row"><span class="avatar a4">TO</span><span class="name">Tomás Okafor</span><span class="role">Read-only</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Feature row 2 — GitHub App ── -->
+<section class="feature-row alt reverse">
+  <div class="wrap grid">
+    <div class="copy">
+      <span class="eyebrow">GitHub App</span>
+      <h3>Install once. Every push, indexed.</h3>
+      <p>The Decodie Cloud GitHub App watches the repos you grant it. When new entries appear in a push — whether they were written by the skill, the action, or a human — they sync into your workspace within seconds. No manual upload, no <code style="color:var(--accent)">.decodie/</code> commits to maintain.</p>
+      <ul>
+        <li><i class="fa-solid fa-check"></i>Granular install — pick which repos sync</li>
+        <li><i class="fa-solid fa-check"></i>Two-way: read entries from your repos, write status checks back</li>
+        <li><i class="fa-solid fa-check"></i>Reference resolution runs against the latest commit, not your laptop</li>
+        <li><i class="fa-solid fa-check"></i>Drift, fuzzy, and stale states surface in the workspace dashboard</li>
+      </ul>
+    </div>
+    <div class="visual">
+      <div class="repo-row"><i class="fa-brands fa-github gh"></i><code>acme/payments-service</code><span class="status"><span class="pulse"></span>synced</span></div>
+      <div class="repo-row"><i class="fa-brands fa-github gh"></i><code>acme/customer-portal</code><span class="status"><span class="pulse"></span>synced</span></div>
+      <div class="repo-row"><i class="fa-brands fa-github gh"></i><code>acme/data-pipeline</code><span class="status"><span class="pulse"></span>synced</span></div>
+      <div class="repo-row"><i class="fa-brands fa-github gh"></i><code>acme/internal-cli</code><span class="status" style="color: var(--text-light)"><i class="fa-solid fa-clock"></i>queued</span></div>
+      <div class="repo-row"><i class="fa-brands fa-github gh"></i><code>acme/sandbox</code><span class="status" style="color: var(--text-light)"><i class="fa-solid fa-pause"></i>paused</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Single testimonial ── -->
+<section class="quote-single">
+  <div class="wrap">
+    <blockquote>
+      We had decodie entries scattered across every repo. Now they're in one place, and the new hire can read three weeks of decisions in an hour instead of three days.
+    </blockquote>
+    <div class="attribution">
+      <div class="avatar">PR</div>
+      <div class="who">
+        <strong>Priya Ravi</strong>
+        <span>Staff engineer · Palette</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Pricing ── -->
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">Pricing</span>
+      <h2 class="h-section">Simple plans, real value at every tier.</h2>
+      <p class="lede">The open-source skill stays free forever. Cloud plans add hosted workspaces, GitHub sync, billing, and team controls.</p>
+      <div class="billing-toggle">
+        <button>Monthly</button>
+        <button class="active">Yearly<span class="save">-20%</span></button>
+      </div>
+    </header>
+    <div class="plans">
+      <div class="plan">
+        <h4>Developer</h4>
+        <div class="price">$10<span class="per">/month, billed yearly</span></div>
+        <p>For solo developers who want their learning trail hosted, searchable, and synced from any machine.</p>
+        <ul>
+          <li><i class="fa-solid fa-check"></i>One personal workspace</li>
+          <li><i class="fa-solid fa-check"></i>Unlimited repos and entries</li>
+          <li><i class="fa-solid fa-check"></i>GitHub App sync</li>
+          <li><i class="fa-solid fa-check"></i>Cross-repo search and lessons</li>
+          <li><i class="fa-solid fa-check"></i>30-day version history</li>
+        </ul>
+        <div class="cta"><a class="btn btn-outline">Start free trial</a></div>
+      </div>
+      <div class="plan featured">
+        <span class="featured-flag">Most popular</span>
+        <h4>Team</h4>
+        <div class="price">$20<span class="per">/seat/month, billed yearly</span></div>
+        <p>For engineering teams that want shared decisions, role-based access, and a single source of truth.</p>
+        <ul>
+          <li><i class="fa-solid fa-check"></i>Everything in Developer</li>
+          <li><i class="fa-solid fa-check"></i>Shared team workspaces</li>
+          <li><i class="fa-solid fa-check"></i>Role-based access (owner, admin, member, read-only)</li>
+          <li><i class="fa-solid fa-check"></i>Audit log of workspace activity</li>
+          <li><i class="fa-solid fa-check"></i>Slack and email weekly digests</li>
+          <li><i class="fa-solid fa-check"></i>90-day version history</li>
+        </ul>
+        <div class="cta"><a class="btn btn-primary">Start 14-day trial</a></div>
+      </div>
+      <div class="plan">
+        <h4>Business</h4>
+        <div class="price">Custom</div>
+        <p>For organizations that need SSO, advanced controls, data residency, and a dedicated support contact.</p>
+        <ul>
+          <li><i class="fa-solid fa-check"></i>Everything in Team</li>
+          <li><i class="fa-solid fa-check"></i>SSO (SAML, OIDC) and SCIM provisioning</li>
+          <li><i class="fa-solid fa-check"></i>Data residency (US / EU)</li>
+          <li><i class="fa-solid fa-check"></i>SOC 2 Type II report</li>
+          <li><i class="fa-solid fa-check"></i>99.9% SLA with priority support</li>
+          <li><i class="fa-solid fa-check"></i>Custom retention policies</li>
+        </ul>
+        <div class="cta"><a class="btn btn-outline">Talk to sales</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ── -->
+<section class="faq" id="faq">
+  <div class="wrap grid">
+    <div>
+      <span class="eyebrow">FAQ</span>
+      <h2>Answered before you ask.</h2>
+      <p class="lede">Still stuck? <a href="mailto:hello@decodie.app">Email us</a> or <a href="#">talk to sales</a>.</p>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>What's the difference between Decodie open source and Decodie Cloud?<i class="fa-solid fa-plus"></i></summary>
+        <p>The open-source <a href="https://decodie.owenbush.dev">Decodie skill</a> writes learning entries to a <code>.decodie/</code> folder in each repo and is free forever. Decodie Cloud is the hosted layer on top: a multi-tenant web app that syncs entries from your GitHub repos into shared workspaces, adds team controls, billing, and audit, and gives every member a single place to search across everything. You can use the skill without Cloud; Cloud is most useful when more than one person needs to read your team's decisions.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Where is my data stored?<i class="fa-solid fa-plus"></i></summary>
+        <p>Cloud entries live in a managed Postgres database with at-rest encryption. The Business tier offers data residency in the US or EU. Source code is never copied — Cloud reads only the <code>.decodie/</code> entries your repos publish, plus the metadata GitHub gives the App to resolve references.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Do I have to commit <code>.decodie/</code> to use Cloud?<i class="fa-solid fa-plus"></i></summary>
+        <p>Yes — Cloud reads entries from your repo on push via the GitHub App. The recommended workflow is to commit <code>.decodie/</code> alongside the code it describes (it's small, plain JSON). If you'd rather keep it out of git, the Decodie GitHub Action can generate entries on PR and write them straight to Cloud without committing.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I import entries I've already written locally?<i class="fa-solid fa-plus"></i></summary>
+        <p>Yes. When you connect a repo, Cloud indexes the existing <code>.decodie/</code> tree on the default branch as the initial sync. Anything you've already documented shows up in your workspace immediately.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I cancel anytime?<i class="fa-solid fa-plus"></i></summary>
+        <p>Yes. Monthly plans cancel at the end of the current period; yearly plans don't auto-renew if you cancel before the renewal date. You can export every entry as JSON or Markdown before you go — your data is never held hostage.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Do you offer SSO and audit logs?<i class="fa-solid fa-plus"></i></summary>
+        <p>Audit logs are included on the Team plan. SSO (SAML and OIDC) and SCIM provisioning are on the Business plan, along with custom data residency and a SOC 2 Type II report.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA strip ── -->
+<section class="cta-strip">
+  <div class="card">
+    <h2>Lift your team's learning trail off the laptop.</h2>
+    <p>Connect a repo in under a minute. Bring the rest of the team in when you're ready.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary">Start free trial <i class="fa-solid fa-arrow-right"></i></a>
+      <a class="btn btn-outline"><i class="fa-brands fa-github"></i> Try the open-source skill</a>
+    </div>
+    <div class="fine"><i class="fa-solid fa-check"></i>14-day trial · no card required · cancel anytime</div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="site">
+  <div class="wrap">
+    <div class="brand-col">
+      <div class="brand-lockup"><img src="assets/decodie-icon.png" alt="">Decodie<span class="cloud-pill">Cloud</span></div>
+      <p>The hosted home for your team's AI-assisted coding decisions. Built on top of the open-source <a href="https://decodie.owenbush.dev">Decodie</a> skill.</p>
+      <div class="social">
+        <a href="https://github.com/owenbush"><i class="fa-brands fa-github"></i></a>
+        <a><i class="fa-brands fa-x-twitter"></i></a>
+        <a><i class="fa-brands fa-discord"></i></a>
+      </div>
+    </div>
+    <div>
+      <h5>Product</h5>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a>Changelog</a></li>
+        <li><a>Roadmap</a></li>
+        <li><a>Status</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Learn</h5>
+      <ul>
+        <li><a>Docs</a></li>
+        <li><a>Quickstart</a></li>
+        <li><a href="https://decodie.owenbush.dev">Open-source skill</a></li>
+        <li><a>Blog</a></li>
+        <li><a>Community</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Company</h5>
+      <ul>
+        <li><a>About</a></li>
+        <li><a href="mailto:hello@decodie.app">Contact</a></li>
+        <li><a>Security</a></li>
+        <li><a>Privacy</a></li>
+        <li><a>Terms</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="meta-row">
+    <span>© 2026 Decodie Cloud</span>
+    <div class="legal"><a>Privacy</a><a>Terms</a><a>DPA</a></div>
+  </div>
+</footer>
+
+<script>
+  // Billing toggle — flips prices between monthly and yearly
+  (function () {
+    var monthly = document.querySelector('.billing-toggle button:first-child');
+    var yearly  = document.querySelector('.billing-toggle button:last-child');
+    var prices = [
+      { el: null, monthly: { amount: '$12', per: '/month' }, yearly: { amount: '$10', per: '/month, billed yearly' } },
+      { el: null, monthly: { amount: '$24', per: '/seat/month' }, yearly: { amount: '$20', per: '/seat/month, billed yearly' } }
+    ];
+    var planEls = document.querySelectorAll('.plan .price');
+    prices[0].el = planEls[0];
+    prices[1].el = planEls[1];
+    function set(mode) {
+      prices.forEach(function (p) {
+        if (!p.el) return;
+        var info = p[mode];
+        p.el.innerHTML = info.amount + '<span class="per">' + info.per + '</span>';
+      });
+    }
+    monthly.addEventListener('click', function () {
+      monthly.classList.add('active'); yearly.classList.remove('active'); set('monthly');
+    });
+    yearly.addEventListener('click', function () {
+      yearly.classList.add('active'); monthly.classList.remove('active'); set('yearly');
+    });
+  })();
+</script>
+</body>
+</html>
