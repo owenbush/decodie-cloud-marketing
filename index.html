@@ -21,13 +21,15 @@
 
     --text:           #e2eaf2;
     --text-muted:     #87abc5;
-    --text-light:     #5e7d96;
+    --text-light:     #7099b9;  /* lifted from #5e7d96 to clear AA (4.97:1 on bg) */
 
-    --primary:        #0786f7;
-    --primary-hover:  #0670d4;
-    --primary-glow:   rgba(7, 134, 247, 0.15);
-    --accent:         #90e1e4;
-    --accent-dim:     rgba(144, 225, 228, 0.12);
+    --primary:           #0786f7;  /* brand blue, used as background and accent fill */
+    --primary-hover:     #0670d4;  /* used as filled-button background — 4.86:1 with white text (AA) */
+    --primary-darker:    #055ab1;  /* button hover state */
+    --primary-on-dark:   #5ab4ff;  /* AA-compliant text on dark backgrounds (links, eyebrows) */
+    --primary-glow:      rgba(7, 134, 247, 0.15);
+    --accent:            #90e1e4;
+    --accent-dim:        rgba(144, 225, 228, 0.12);
 
     --green:          #34d399;
     --purple:         #a78bfa;
@@ -48,10 +50,30 @@
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: var(--font-sans); background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-  a { color: var(--primary); text-decoration: none; }
+  a { color: var(--primary-on-dark); text-decoration: none; }
   a:hover { color: var(--accent); }
   code { font-family: var(--font-mono); }
   img { max-width: 100%; display: block; }
+
+  /* Skip link — keyboard users land here first */
+  .skip-link {
+    position: absolute; left: 8px; top: -100px;
+    background: var(--accent); color: var(--bg-deep);
+    padding: 8px 14px; border-radius: 6px;
+    font-size: 13px; font-weight: 600; z-index: 100;
+    transition: top .2s;
+  }
+  .skip-link:focus { top: 8px; color: var(--bg-deep); }
+  .skip-link:focus-visible { outline: 2px solid var(--bg-deep); outline-offset: 2px; }
+
+  /* Focus rings on all interactive elements */
+  .btn:focus-visible,
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
 
   .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
 
@@ -63,8 +85,8 @@
     border: 1.5px solid transparent; transition: all .2s;
     font-family: inherit;
   }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 20px var(--primary-glow); color: #fff; }
+  .btn-primary { background: var(--primary-hover); color: #fff; }
+  .btn-primary:hover { background: var(--primary-darker); box-shadow: 0 0 20px var(--primary-glow); color: #fff; }
   .btn-outline { border-color: var(--border-light); color: var(--text-muted); background: transparent; }
   .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
   .btn-ghost { color: var(--text-muted); }
@@ -72,7 +94,7 @@
 
   .eyebrow {
     display: inline-block; font-size: 11px; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary);
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary-on-dark);
     margin-bottom: 10px;
   }
   .h-section { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
@@ -150,7 +172,7 @@
   .ws-tier-bar .ws-arrow { color: var(--text-light); }
   .ws-tier-bar .ws-tier {
     margin-left: auto; padding: 2px 8px; border-radius: 999px;
-    background: var(--primary-glow); color: var(--primary); font-weight: 600; font-size: 11px;
+    background: var(--primary-glow); color: var(--primary-on-dark); font-weight: 600; font-size: 11px;
   }
   .product-shot .body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .fake-entry {
@@ -196,7 +218,7 @@
   .feature-row.alt { background: var(--bg-deep); }
   .feature-row .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
   .feature-row.reverse .grid > :first-child { order: 2; }
-  .feature-row h3 { font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; margin: 8px 0 12px; }
+  .feature-row h2 { font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; margin: 8px 0 12px; }
   .feature-row .copy p { font-size: 15.5px; color: var(--text-muted); line-height: 1.7; margin-bottom: 14px; }
   .feature-row ul { list-style: none; padding: 0; margin-top: 14px; }
   .feature-row ul li {
@@ -230,7 +252,7 @@
     font-size: 11px; padding: 2px 8px; border-radius: 999px;
     background: var(--surface); color: var(--text-light);
   }
-  .member-row .role.lead { background: var(--primary-glow); color: var(--primary); }
+  .member-row .role.lead { background: var(--primary-glow); color: var(--primary-on-dark); }
 
   /* Repo visual */
   .repo-row {
@@ -254,6 +276,15 @@
     0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
     70%  { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
     100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   /* ── Single testimonial ── */
@@ -307,10 +338,10 @@
   .plan.featured .featured-flag {
     position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
     font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
-    background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 999px;
+    background: var(--primary-hover); color: #fff; padding: 3px 10px; border-radius: 999px;
     white-space: nowrap;
   }
-  .plan h4 { font-size: 14px; font-weight: 600; color: var(--accent); }
+  .plan h3 { font-size: 14px; font-weight: 600; color: var(--accent); }
   .plan .price {
     font-size: 32px; font-weight: 700; color: var(--text); letter-spacing: -0.02em;
     display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap;
@@ -341,7 +372,7 @@
   }
   details.faq-item > summary::-webkit-details-marker { display: none; }
   details.faq-item > summary i { color: var(--text-light); transition: transform .2s, color .2s; font-size: 13px; }
-  details.faq-item[open] > summary i { transform: rotate(45deg); color: var(--primary); }
+  details.faq-item[open] > summary i { transform: rotate(45deg); color: var(--primary-on-dark); }
   details.faq-item p {
     padding-top: 12px; font-size: 14.5px; color: var(--text-muted); line-height: 1.65;
   }
@@ -390,8 +421,8 @@
     border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center;
     color: var(--text-light); font-size: 13px;
   }
-  footer.site .social a:hover { color: var(--primary); border-color: var(--primary); }
-  footer.site h5 {
+  footer.site .social a:hover { color: var(--primary-on-dark); border-color: var(--primary-on-dark); }
+  footer.site h4 {
     font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
     color: var(--text-light); margin-bottom: 12px;
   }
@@ -417,6 +448,8 @@
 </head>
 <body>
 
+<a class="skip-link" href="#main">Skip to content</a>
+
 <!-- ── Top nav ── -->
 <header class="nav">
   <div class="wrap">
@@ -436,6 +469,8 @@
   </div>
 </header>
 
+<main id="main">
+
 <!-- ── Hero · split ── -->
 <section class="hero">
   <div class="wrap grid">
@@ -444,15 +479,14 @@
       <h1>Your team's <em>learning trail</em>, in one place.</h1>
       <p class="tagline">Decodie Cloud takes the open-source skill that documents your AI-assisted coding decisions and lifts it off your laptop. Workspaces, GitHub App sync, role-based access, and billing — out of the box, no servers to run.</p>
       <div class="cta-row">
-        <a class="btn btn-primary">Sign up free <i class="fa-solid fa-arrow-right"></i></a>
-        <a class="btn btn-ghost">Watch the 60-second demo <i class="fa-solid fa-play" style="font-size:10px"></i></a>
+        <a href="#" class="btn btn-primary">Sign up free <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </div>
       <div class="meta">
-        <span><i class="fa-solid fa-check"></i>Free tier, no card required</span>
-        <span><i class="fa-solid fa-check"></i>Sign in with GitHub</span>
+        <span><i class="fa-solid fa-check" aria-hidden="true"></i>Free tier, no card required</span>
+        <span><i class="fa-solid fa-check" aria-hidden="true"></i>Sign in with GitHub</span>
       </div>
     </div>
-    <div class="product-shot">
+    <div class="product-shot" aria-hidden="true">
       <div class="window-chrome">
         <span class="dot"></span><span class="dot"></span><span class="dot"></span>
         <span class="title">decodie.app · acme-eng</span>
@@ -494,7 +528,7 @@
   <div class="wrap grid">
     <div class="copy">
       <span class="eyebrow">Team workspaces</span>
-      <h3>One workspace. Everyone's decisions, searchable.</h3>
+      <h2>One workspace. Everyone's decisions, searchable.</h2>
       <p>Open-source Decodie writes entries to <code style="color:var(--accent)">.decodie/</code> in each repo. Cloud collects them across every repo your team has connected, into a workspace you can browse, search, and share — without committing anything.</p>
       <ul>
         <li><i class="fa-solid fa-check"></i>Two roles — admin and developer</li>
@@ -503,7 +537,7 @@
         <li><i class="fa-solid fa-check"></i>Switch between workspaces from a single sign-in</li>
       </ul>
     </div>
-    <div class="visual">
+    <div class="visual" aria-hidden="true">
       <div class="ws-tier-bar" style="border-radius: 8px; border: 1px solid var(--border); border-bottom: 1px solid var(--border);">
         <span class="ws-name">Acme Engineering</span>
         <span class="ws-arrow">·</span>
@@ -523,7 +557,7 @@
   <div class="wrap grid">
     <div class="copy">
       <span class="eyebrow">GitHub App</span>
-      <h3>Install once. Every push, indexed.</h3>
+      <h2>Install once. Every push, indexed.</h2>
       <p>The Decodie Cloud GitHub App watches the repos you grant it. When new entries appear in a push — whether they were written by the skill, the action, or a human — they sync into your workspace within seconds. No manual upload to maintain.</p>
       <ul>
         <li><i class="fa-solid fa-check"></i>Granular install — pick which repos sync</li>
@@ -532,7 +566,7 @@
         <li><i class="fa-solid fa-check"></i>Sign in with GitHub — no separate account to manage</li>
       </ul>
     </div>
-    <div class="visual">
+    <div class="visual" aria-hidden="true">
       <div class="repo-row"><i class="fa-brands fa-github gh"></i><code>acme/payments-service</code><span class="status"><span class="pulse"></span>synced</span></div>
       <div class="repo-row"><i class="fa-brands fa-github gh"></i><code>acme/customer-portal</code><span class="status"><span class="pulse"></span>synced</span></div>
       <div class="repo-row"><i class="fa-brands fa-github gh"></i><code>acme/data-pipeline</code><span class="status"><span class="pulse"></span>synced</span></div>
@@ -572,7 +606,7 @@
     </header>
     <div class="plans">
       <div class="plan">
-        <h4>Free</h4>
+        <h3>Free</h3>
         <div class="price">$0<span class="per">/forever</span></div>
         <p>View entries the open-source skill writes, in a hosted workspace. Upgrade when you want Q&amp;A, generation, or teammates.</p>
         <ul>
@@ -581,10 +615,10 @@
           <li><i class="fa-solid fa-check"></i>Browse entries written by the skill</li>
           <li><i class="fa-solid fa-check"></i>Stale-state flags on changed files</li>
         </ul>
-        <div class="cta"><a class="btn btn-outline">Sign up free</a></div>
+        <div class="cta"><a href="#" class="btn btn-outline">Sign up free</a></div>
       </div>
       <div class="plan">
-        <h4>Developer</h4>
+        <h3>Developer</h3>
         <div class="price">$120<span class="per">/year</span></div>
         <p>For solo developers who want Q&amp;A, AI-powered generation, and cross-repo browsing in one workspace.</p>
         <ul>
@@ -594,11 +628,11 @@
           <li><i class="fa-solid fa-check"></i>AI-powered entry generation</li>
           <li><i class="fa-solid fa-check"></i>Edit and curate entries in the UI</li>
         </ul>
-        <div class="cta"><a class="btn btn-outline">Get started</a></div>
+        <div class="cta"><a href="#" class="btn btn-outline">Get started</a></div>
       </div>
       <div class="plan featured">
         <span class="featured-flag">Most popular</span>
-        <h4>Team</h4>
+        <h3>Team</h3>
         <div class="price">$390<span class="per">/year</span></div>
         <p>For engineering teams that want shared decisions, admin controls, and a workspace audit log.</p>
         <ul>
@@ -608,10 +642,10 @@
           <li><i class="fa-solid fa-check"></i>Workspace audit log</li>
           <li><i class="fa-solid fa-check"></i>Lessons — curated learning paths</li>
         </ul>
-        <div class="cta"><a class="btn btn-primary">Get started</a></div>
+        <div class="cta"><a href="#" class="btn btn-primary">Get started</a></div>
       </div>
       <div class="plan">
-        <h4>Business</h4>
+        <h3>Business</h3>
         <div class="price">$990<span class="per">/year</span></div>
         <p>For larger teams that need more room. Same Cloud, more seats.</p>
         <ul>
@@ -668,12 +702,14 @@
     <h2>Lift your team's learning trail off the laptop.</h2>
     <p>Connect a repo and start browsing in minutes. Bring the rest of the team in when you're ready.</p>
     <div class="cta-row">
-      <a class="btn btn-primary">Sign up free <i class="fa-solid fa-arrow-right"></i></a>
-      <a class="btn btn-outline" href="https://decodie.owenbush.dev"><i class="fa-brands fa-github"></i> Try the open-source skill</a>
+      <a href="#" class="btn btn-primary">Sign up free <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a class="btn btn-outline" href="https://decodie.owenbush.dev"><i class="fa-brands fa-github" aria-hidden="true"></i> Try the open-source skill</a>
     </div>
-    <div class="fine"><i class="fa-solid fa-check"></i>Free tier · no card required · upgrade anytime</div>
+    <div class="fine"><i class="fa-solid fa-check" aria-hidden="true"></i>Free tier · no card required · upgrade anytime</div>
   </div>
 </section>
+
+</main>
 
 <!-- ── Footer ── -->
 <footer class="site">
@@ -682,45 +718,45 @@
       <div class="brand-lockup"><img src="assets/decodie-icon.png" alt="">Decodie<span class="cloud-pill">Cloud</span></div>
       <p>The hosted home for your team's AI-assisted coding decisions. Built on top of the open-source <a href="https://decodie.owenbush.dev">Decodie</a> skill.</p>
       <div class="social">
-        <a href="https://github.com/owenbush"><i class="fa-brands fa-github"></i></a>
-        <a><i class="fa-brands fa-x-twitter"></i></a>
-        <a><i class="fa-brands fa-discord"></i></a>
+        <a href="https://github.com/owenbush" aria-label="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
+        <a href="#" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
+        <a href="#" aria-label="Discord"><i class="fa-brands fa-discord" aria-hidden="true"></i></a>
       </div>
     </div>
     <div>
-      <h5>Product</h5>
+      <h4>Product</h4>
       <ul>
         <li><a href="#features">Features</a></li>
         <li><a href="#pricing">Pricing</a></li>
-        <li><a>Changelog</a></li>
-        <li><a>Roadmap</a></li>
-        <li><a>Status</a></li>
+        <li><a href="#">Changelog</a></li>
+        <li><a href="#">Roadmap</a></li>
+        <li><a href="#">Status</a></li>
       </ul>
     </div>
     <div>
-      <h5>Learn</h5>
+      <h4>Learn</h4>
       <ul>
-        <li><a>Docs</a></li>
-        <li><a>Quickstart</a></li>
+        <li><a href="#">Docs</a></li>
+        <li><a href="#">Quickstart</a></li>
         <li><a href="https://decodie.owenbush.dev">Open-source skill</a></li>
-        <li><a>Blog</a></li>
-        <li><a>Community</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Community</a></li>
       </ul>
     </div>
     <div>
-      <h5>Company</h5>
+      <h4>Company</h4>
       <ul>
-        <li><a>About</a></li>
+        <li><a href="#">About</a></li>
         <li><a href="mailto:hello@decodie.app">Contact</a></li>
-        <li><a>Security</a></li>
-        <li><a>Privacy</a></li>
-        <li><a>Terms</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">Terms</a></li>
       </ul>
     </div>
   </div>
   <div class="meta-row">
     <span>© 2026 Decodie Cloud</span>
-    <div class="legal"><a>Privacy</a><a>Terms</a><a>DPA</a></div>
+    <div class="legal"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">DPA</a></div>
   </div>
 </footer>
 
